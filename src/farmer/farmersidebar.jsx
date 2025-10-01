@@ -1,13 +1,59 @@
 import React from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { doc, updateDoc, serverTimestamp } from 'firebase/firestore'
+import { signOut } from 'firebase/auth'
+import { db, auth } from '../firebase'
 import './farmersidebar.css'
 
 const FarmerSidebar = ({ activeMenu, setActiveMenu }) => {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const handleLogout = () => {
-    navigate('/user-selection')
+  // Function to update lastLogout timestamp
+  const updateLastLogout = async (userId) => {
+    try {
+      console.log('Updating lastLogout timestamp for user:', userId);
+      const userDocRef = doc(db, "users", userId);
+      await updateDoc(userDocRef, {
+        lastLogout: serverTimestamp()
+      });
+      console.log('LastLogout timestamp updated successfully');
+    } catch (error) {
+      console.error('Error updating lastLogout timestamp:', error);
+      // Don't throw error since logout should continue even if timestamp update fails
+    }
+  }
+
+  const handleLogout = async () => {
+    try {
+      // Get current user before signing out
+      const currentUser = auth.currentUser;
+      
+      if (currentUser) {
+        // Update lastLogout timestamp
+        await updateLastLogout(currentUser.uid);
+      }
+
+      // Sign out from Firebase Auth
+      await signOut(auth);
+      
+      // Clear localStorage
+      localStorage.removeItem('user');
+      localStorage.removeItem('userRole');
+      
+      console.log('User logged out successfully');
+      
+      // Navigate to user selection
+      navigate('/user-selection');
+    } catch (error) {
+      console.error('Error during logout:', error);
+      
+      // Even if there's an error, still navigate to user selection
+      // Clear localStorage as a fallback
+      localStorage.removeItem('user');
+      localStorage.removeItem('userRole');
+      navigate('/user-selection');
+    }
   }
 
   const handleMenuClick = (menuName) => {

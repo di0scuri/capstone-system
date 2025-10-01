@@ -15,45 +15,149 @@ import FarmerCalendar from './farmer/farmercalendar'
 import FinanceInventory from './finance/financeinventory'
 import FinanceCosting from './finance/financecosting'
 import './App.css'
+import ProtectedRoute from './auth/ProtectedRoute'
 
 function App() {
   return (
     <Router>
       <div className="App">
         <Routes>
-          {/* Default route redirects to user selection */}
+          {/* Public routes - no authentication required */}
           <Route path="/" element={<Navigate to="/user-selection" replace />} />
-          
-          {/* User selection page */}
           <Route path="/user-selection" element={<User />} />
           
-          {/* Login pages for different user types */}
+          {/* Login pages for different user types - public routes */}
           <Route path="/login/admin" element={<Login userType="admin" />} />
           <Route path="/login/farmer" element={<Login userType="farmer" />} />
           <Route path="/login/finance" element={<Login userType="finance" />} />
           
-          {/* Dashboard routes */}
-          <Route path="/dashboard/admin" element={<AdminDashboard userType="admin" />} />
-          <Route path="/dashboard/farmer" element={<FarmerDashboard userType="farmer" />} />
-          <Route path="/dashboard/finance" element={<FinanceDashboard userType="finance" />} />
+          {/* Protected Dashboard routes - require authentication and specific roles */}
+          <Route 
+            path="/dashboard/admin" 
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminDashboard userType="admin" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/dashboard/farmer" 
+            element={
+              <ProtectedRoute requiredRole="farmer">
+                <FarmerDashboard userType="farmer" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/dashboard/finance" 
+            element={
+              <ProtectedRoute requiredRole="finance">
+                <FinanceDashboard userType="finance" />
+              </ProtectedRoute>
+            } 
+          />
           
-          {/* Admin routes */}
-          <Route path="/overview/admin" element={<AdminDashboard userType="admin" />} />
-          <Route path="/inventory/admin" element={<Inventory userType="admin" />} />
-          <Route path="/costing/admin" element={<Costing userType="admin" />} />
-          <Route path="/planting/admin" element={<Planting userType="admin" />} />
-          <Route path="/settings/admin" element={<Settings userType="admin" />} />
+          {/* Protected Admin routes - only admin users can access */}
+          <Route 
+            path="/overview/admin" 
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminDashboard userType="admin" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/inventory/admin" 
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <Inventory userType="admin" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/costing/admin" 
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <Costing userType="admin" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/planting/admin" 
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <Planting userType="admin" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/settings/admin" 
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <Settings userType="admin" />
+              </ProtectedRoute>
+            } 
+          />
           
-          {/* Farmer routes */}
-          <Route path="/farmer/overview" element={<FarmerDashboard userType="farmer" />} />
-          <Route path="/farmer/plants" element={<FarmerPlants userType="farmer" />} />
-          <Route path="/farmer/calendar" element={<FarmerCalendar userType="farmer" />} />
-          <Route path="/farmer/inventory" element={<FarmerInventory userType="farmer" />} />
+          {/* Protected Farmer routes - only farmer users can access */}
+          <Route 
+            path="/farmer/overview" 
+            element={
+              <ProtectedRoute requiredRole="farmer">
+                <FarmerDashboard userType="farmer" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/farmer/plants" 
+            element={
+              <ProtectedRoute requiredRole="farmer">
+                <FarmerPlants userType="farmer" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/farmer/calendar" 
+            element={
+              <ProtectedRoute requiredRole="farmer">
+                <FarmerCalendar userType="farmer" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/farmer/inventory" 
+            element={
+              <ProtectedRoute requiredRole="farmer">
+                <FarmerInventory userType="farmer" />
+              </ProtectedRoute>
+            } 
+          />
 
-          {/* Finance routes */}
-          <Route path="/finance/overview" element={<FinanceDashboard userType="finance" />} />
-          <Route path="/finance/inventory" element={<FinanceInventory userType="finance" />} />
-          <Route path="/finance/costing-pricing" element={<FinanceCosting userType="finance" />} />
+          {/* Protected Finance routes - only finance users can access */}
+          <Route 
+            path="/finance/overview" 
+            element={
+              <ProtectedRoute requiredRole="finance">
+                <FinanceDashboard userType="finance" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/finance/inventory" 
+            element={
+              <ProtectedRoute requiredRole="finance">
+                <FinanceInventory userType="finance" />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/finance/costing-pricing" 
+            element={
+              <ProtectedRoute requiredRole="finance">
+                <FinanceCosting userType="finance" />
+              </ProtectedRoute>
+            } 
+          />
           
           {/* Catch all route - redirect to user selection */}
           <Route path="*" element={<Navigate to="/user-selection" replace />} />
